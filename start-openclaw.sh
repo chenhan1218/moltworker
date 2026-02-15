@@ -183,6 +183,55 @@ if (process.env.DEFAULT_MODEL) {
     console.log('Default model override: ' + process.env.DEFAULT_MODEL);
 }
 
+// Azure OpenAI / Azure AI Foundry support
+// Env vars:
+//   AZURE_OPENAI_ENDPOINT - e.g., https://your-resource.openai.azure.com
+//   AZURE_OPENAI_API_KEY - your Azure API key
+//   AZURE_OPENAI_DEPLOYMENT - deployment name (e.g., Kimi-K2-Thinking)
+//   AZURE_OPENAI_API_TYPE - optional: 'completions' or 'responses' (default: completions)
+if (process.env.AZURE_OPENAI_ENDPOINT && process.env.AZURE_OPENAI_API_KEY && process.env.AZURE_OPENAI_DEPLOYMENT) {
+    const endpoint = process.env.AZURE_OPENAI_ENDPOINT.replace(/\/+$/, '');
+    const apiKey = process.env.AZURE_OPENAI_API_KEY;
+    const deployment = process.env.AZURE_OPENAI_DEPLOYMENT;
+    const apiType = process.env.AZURE_OPENAI_API_TYPE || 'completions';
+    const api = apiType === 'responses' ? 'openai-responses' : 'openai-completions';
+    
+    const baseUrl = endpoint + '/openai/v1';
+    
+    config.models = config.models || {};
+    config.models.providers = config.models.providers || {};
+    config.models.providers['azure-openai'] = {
+        baseUrl: baseUrl,
+        apiKey: apiKey,
+        api: api,
+        authHeader: false,
+        headers: {
+            'api-key': apiKey
+        },
+        models: [{
+            id: deployment,
+            name: deployment + ' (Azure)',
+            reasoning: false,
+            input: ['text'],
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+            contextWindow: 131072,
+            maxTokens: 8192,
+            compat: { supportsStore: false }
+        }]
+    };
+    
+    // Set as default if DEFAULT_MODEL not set
+    if (!process.env.DEFAULT_MODEL) {
+        config.agents = config.agents || {};
+        config.agents.defaults = config.agents.defaults || {};
+        config.agents.defaults.model = { primary: 'azure-openai/' + deployment };
+        config.agents.defaults.models = config.agents.defaults.models || {};
+        config.agents.defaults.models['azure-openai/' + deployment] = {};
+    }
+    
+    console.log('Azure OpenAI configured: deployment=' + deployment + ' api=' + api + ' via ' + baseUrl);
+}
+
 // AI Gateway model override (CF_AI_GATEWAY_MODEL=provider/model-id)
 // Adds a provider entry for any AI Gateway provider and sets it as default model.
 // Examples:

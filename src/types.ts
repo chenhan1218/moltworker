@@ -13,6 +13,11 @@ export interface MoltbotEnv {
   CLOUDFLARE_AI_GATEWAY_API_KEY?: string; // API key for requests through the gateway
   CF_AI_GATEWAY_MODEL?: string; // Override model: "provider/model-id" e.g. "workers-ai/@cf/meta/llama-3.3-70b-instruct-fp8-fast"
   DEFAULT_MODEL?: string; // Simple model override for direct API providers e.g. "anthropic/claude-haiku-4-5"
+  // Azure OpenAI / Azure AI Foundry
+  AZURE_OPENAI_ENDPOINT?: string; // e.g., https://your-resource.openai.azure.com
+  AZURE_OPENAI_API_KEY?: string;
+  AZURE_OPENAI_DEPLOYMENT?: string; // Deployment name e.g., "Kimi-K2-Thinking"
+  AZURE_OPENAI_API_TYPE?: string; // 'completions' or 'responses' (default: completions)
   // Legacy AI Gateway configuration (still supported for backward compat)
   AI_GATEWAY_API_KEY?: string; // API key for the provider configured in AI Gateway
   AI_GATEWAY_BASE_URL?: string; // AI Gateway URL (e.g., https://gateway.ai.cloudflare.com/v1/{account_id}/{gateway_id}/anthropic)
