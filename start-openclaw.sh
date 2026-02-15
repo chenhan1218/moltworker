@@ -187,16 +187,53 @@ if (process.env.DEFAULT_MODEL) {
 // Env vars:
 //   AZURE_OPENAI_ENDPOINT - e.g., https://your-resource.openai.azure.com
 //   AZURE_OPENAI_API_KEY - your Azure API key
-//   AZURE_OPENAI_DEPLOYMENT - deployment name (e.g., Kimi-K2-Thinking)
+//   AZURE_OPENAI_DEPLOYMENT - primary model deployment (default: gpt-oss-120b)
+//   AZURE_OPENAI_IMAGE_DEPLOYMENT - vision model deployment (default: Phi-4-multimodal-instruct)
 //   AZURE_OPENAI_API_TYPE - optional: 'completions' or 'responses' (default: completions)
-if (process.env.AZURE_OPENAI_ENDPOINT && process.env.AZURE_OPENAI_API_KEY && process.env.AZURE_OPENAI_DEPLOYMENT) {
+// Hardcoded models: gpt-oss-120b (reasoning), Phi-4-multimodal-instruct (vision), FLUX.2-pro (image gen)
+if (process.env.AZURE_OPENAI_ENDPOINT && process.env.AZURE_OPENAI_API_KEY) {
     const endpoint = process.env.AZURE_OPENAI_ENDPOINT.replace(/\/+$/, '');
     const apiKey = process.env.AZURE_OPENAI_API_KEY;
-    const deployment = process.env.AZURE_OPENAI_DEPLOYMENT;
+    const deployment = process.env.AZURE_OPENAI_DEPLOYMENT || 'gpt-oss-120b';
+    const imageDeployment = process.env.AZURE_OPENAI_IMAGE_DEPLOYMENT || 'Phi-4-multimodal-instruct';
     const apiType = process.env.AZURE_OPENAI_API_TYPE || 'completions';
     const api = apiType === 'responses' ? 'openai-responses' : 'openai-completions';
     
     const baseUrl = endpoint + '/openai/v1';
+    
+    // Hardcoded Azure Foundry models
+    const models = [
+        {
+            id: 'gpt-oss-120b',
+            name: 'GPT-OSS-120B (Azure Foundry)',
+            reasoning: true,
+            input: ['text'],
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+            contextWindow: 131072,
+            maxTokens: 8192,
+            compat: { supportsStore: false }
+        },
+        {
+            id: 'Phi-4-multimodal-instruct',
+            name: 'Phi-4 Multimodal (Azure Foundry)',
+            reasoning: false,
+            input: ['text', 'image'],
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+            contextWindow: 131072,
+            maxTokens: 8192,
+            compat: { supportsStore: false }
+        },
+        {
+            id: 'FLUX.2-pro',
+            name: 'FLUX.2 Pro (Azure Foundry)',
+            reasoning: false,
+            input: ['text'],
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+            contextWindow: 4096,
+            maxTokens: 4096,
+            compat: { supportsStore: false }
+        }
+    ];
     
     config.models = config.models || {};
     config.models.providers = config.models.providers || {};
@@ -208,28 +245,22 @@ if (process.env.AZURE_OPENAI_ENDPOINT && process.env.AZURE_OPENAI_API_KEY && pro
         headers: {
             'api-key': apiKey
         },
-        models: [{
-            id: deployment,
-            name: deployment + ' (Azure)',
-            reasoning: false,
-            input: ['text'],
-            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-            contextWindow: 131072,
-            maxTokens: 8192,
-            compat: { supportsStore: false }
-        }]
+        models: models
     };
     
-    // Set as default if DEFAULT_MODEL not set
+    // Always set up agents.defaults for Azure models
+    config.agents = config.agents || {};
+    config.agents.defaults = config.agents.defaults || {};
+    
+    // Set primary model if DEFAULT_MODEL not set
     if (!process.env.DEFAULT_MODEL) {
-        config.agents = config.agents || {};
-        config.agents.defaults = config.agents.defaults || {};
         config.agents.defaults.model = { primary: 'azure-openai/' + deployment };
-        config.agents.defaults.models = config.agents.defaults.models || {};
-        config.agents.defaults.models['azure-openai/' + deployment] = {};
     }
     
-    console.log('Azure OpenAI configured: deployment=' + deployment + ' api=' + api + ' via ' + baseUrl);
+    // Always set image model
+    config.agents.defaults.imageModel = { primary: 'azure-openai/' + imageDeployment };
+    
+    console.log('Azure OpenAI configured: deployment=' + deployment + ' imageModel=' + imageDeployment + ' api=' + api + ' via ' + baseUrl);
 }
 
 // AI Gateway model override (CF_AI_GATEWAY_MODEL=provider/model-id)

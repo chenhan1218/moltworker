@@ -16,7 +16,8 @@ export interface MoltbotEnv {
   // Azure OpenAI / Azure AI Foundry
   AZURE_OPENAI_ENDPOINT?: string; // e.g., https://your-resource.openai.azure.com
   AZURE_OPENAI_API_KEY?: string;
-  AZURE_OPENAI_DEPLOYMENT?: string; // Deployment name e.g., "Kimi-K2-Thinking"
+  AZURE_OPENAI_DEPLOYMENT?: string; // Primary model (default: gpt-oss-120b)
+  AZURE_OPENAI_IMAGE_DEPLOYMENT?: string; // Vision model (default: Phi-4-multimodal-instruct)
   AZURE_OPENAI_API_TYPE?: string; // 'completions' or 'responses' (default: completions)
   // Legacy AI Gateway configuration (still supported for backward compat)
   AI_GATEWAY_API_KEY?: string; // API key for the provider configured in AI Gateway
