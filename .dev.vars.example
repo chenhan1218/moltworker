@@ -5,6 +5,9 @@
 ANTHROPIC_API_KEY=sk-ant-...
 # OPENAI_API_KEY=sk-...
 
+# Default model override (for direct API providers)
+# DEFAULT_MODEL=anthropic/claude-haiku-4-5
+
 # Cloudflare AI Gateway (alternative to direct provider keys)
 # CLOUDFLARE_AI_GATEWAY_API_KEY=your-provider-api-key
 # CF_AI_GATEWAY_ACCOUNT_ID=your-account-id

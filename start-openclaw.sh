@@ -174,6 +174,15 @@ if (process.env.OPENCLAW_DEV_MODE === 'true') {
 // so we don't need to patch the provider config. Writing a provider
 // entry without a models array breaks OpenClaw's config validation.
 
+// Simple model override for direct API providers (DEFAULT_MODEL=anthropic/claude-haiku-4-5)
+// This allows setting the default model when using ANTHROPIC_API_KEY or OPENAI_API_KEY directly
+if (process.env.DEFAULT_MODEL) {
+    config.agents = config.agents || {};
+    config.agents.defaults = config.agents.defaults || {};
+    config.agents.defaults.model = { primary: process.env.DEFAULT_MODEL };
+    console.log('Default model override: ' + process.env.DEFAULT_MODEL);
+}
+
 // AI Gateway model override (CF_AI_GATEWAY_MODEL=provider/model-id)
 // Adds a provider entry for any AI Gateway provider and sets it as default model.
 // Examples:
