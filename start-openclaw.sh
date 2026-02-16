@@ -242,8 +242,6 @@ if (process.env.AZURE_OPENAI_ENDPOINT && process.env.AZURE_OPENAI_API_KEY && pro
     // Always set up agents.defaults for Azure models
     config.agents = config.agents || {};
     config.agents.defaults = config.agents.defaults || {};
-    config.agents.defaults.models = config.agents.defaults.models || {};
-    config.agents.defaults.models['azure-openai/' + deployment] = {};
     
     // Set primary model if DEFAULT_MODEL not set
     if (!process.env.DEFAULT_MODEL) {
@@ -253,7 +251,6 @@ if (process.env.AZURE_OPENAI_ENDPOINT && process.env.AZURE_OPENAI_API_KEY && pro
     // Always set image model if configured
     if (imageDeployment) {
         config.agents.defaults.imageModel = { primary: 'azure-openai/' + imageDeployment };
-        config.agents.defaults.models['azure-openai/' + imageDeployment] = {};
     }
     
     console.log('Azure OpenAI configured: deployment=' + deployment + (imageDeployment ? ' imageModel=' + imageDeployment : '') + ' api=' + api + ' via ' + baseUrl);
